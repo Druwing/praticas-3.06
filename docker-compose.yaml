@@ -1,0 +1,65 @@
+version: '3.9'
+
+services:
+  ubuntu-server:
+    image: ubuntu:24.04
+    container_name: ubuntu_server
+    command: sleep infinity
+    networks:
+      server1_net:
+        aliases:
+          - ubuntu-server
+    depends_on:
+      - postgres_db
+    volumes:
+      - ubuntu_data:/data
+
+  centos-server:
+    image: centos:8
+    container_name: centos_server
+    command: sleep infinity
+    networks:
+      server2_net:
+        aliases:
+          - centos-server
+    depends_on:
+      - redis_db
+    volumes:
+      - centos_data:/data
+
+  postgres_db:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_PASSWORD: example
+      POSTGRES_USER: admin
+      POSTGRES_DB: appdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      server1_net:
+        aliases:
+          - postgres-db
+
+  redis_db:
+    image: redis:7
+    container_name: redis_db
+    command: ["redis-server", "--save", "60", "1"]
+    volumes:
+      - redis_data:/data
+    networks:
+      server2_net:
+        aliases:
+          - redis-db
+
+networks:
+  server1_net:
+    internal: true
+  server2_net:
+    internal: true
+
+volumes:
+  postgres_data:
+  redis_data:
+  ubuntu_data:
+  centos_data:
